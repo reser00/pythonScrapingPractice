@@ -112,6 +112,29 @@ def get_all_quotes_and_authors(start_url):
     return all_quotes_data
 #ここまで③
 
+#④データをExcelファイルに保存する
+def save_data_to_excel(quotes_data, output_dir, filename="quotes_and_authors.xlsx"):
+    """取得した引用文データをexcelファイルに保存する関数"""
+    try:
+        #取得したデータをpandas DataFrameへ変換
+        df = pd.DataFrame(quotes_data)
+        
+        #出力先のディレクトリが存在しない場合は作成する
+        if not os.path.exists(output_dir):
+            os.makedirs(output_dir)
+            print(f"ディレクトリ'{output_dir}'を作成しました。このディレクトリにスクレイピングデータを格納します")
+        #excelファイルのフルパスを構築
+        full_path = os.path.join(output_dir, filename)
+
+        #excelファイルで保存
+        df.to_excel(full_path, index=False, engine='openpyxl')
+        print(f"データを'{full_path}'に保存しました。")
+        return True
+    except Exception as e:
+        print(f"データの保存中にエラーが発生しました : {e}")
+        return False
+
+
 
 
 #ここから出力処理
@@ -132,21 +155,23 @@ if __name__ == "__main__":
         #     print(f"    著者 : {item['author']}")
         #     print("-" * 30)#区切りの線
 
-        #データをpandas DataFrameへ変換
-        df = pd.DataFrame(all_quotes_info)
+        # #データをpandas DataFrameへ変換
+        # df = pd.DataFrame(all_quotes_info)
 
-        #出力先のディレクトリがない場合は作成する
-        if not os.path.exists(OUTPUT_DIR):
-            os.makedirs(OUTPUT_DIR)
-            print(f"ディレクトリ'{OUTPUT_DIR}'を作成しました。このディレクトリにスクレイピングデータを格納します")
+        # #出力先のディレクトリがない場合は作成する
+        # if not os.path.exists(OUTPUT_DIR):
+        #     os.makedirs(OUTPUT_DIR)
+        #     print(f"ディレクトリ'{OUTPUT_DIR}'を作成しました。このディレクトリにスクレイピングデータを格納します")
         
-        #excelファイルをフルパスで構築する
-        output_filename = os.path.join(OUTPUT_DIR, "quotes_and_authors.xlsx")
+        # #excelファイルをフルパスで構築する
+        # output_filename = os.path.join(OUTPUT_DIR, "quotes_and_authors.xlsx")
 
-        #excelファイルで保存
-        df.to_excel(output_filename, index=False, engine='openpyxl')
-        print(f"データを'{output_filename}'に保存しました。")
+        # #excelファイルで保存
+        # df.to_excel(output_filename, index=False, engine='openpyxl')
+        # print(f"データを'{output_filename}'に保存しました。")
 
+        #データをexcelファイルに保存する
+        save_data_to_excel(all_quotes_info, OUTPUT_DIR)
     else:
         print("引用文と著者を取得できませんでした。")
 
