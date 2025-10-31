@@ -1,10 +1,14 @@
 import requests
 from bs4 import BeautifulSoup
+import pandas as pd
+import os
 
 #この下がスクレイピングするwebページの対象URL
 # URL = "https://quotes.toscrape.com/"
 BASE_URL = "https://quotes.toscrape.com" #ベースURL
 START_URL = "https://quotes.toscrape.com/" #最初のページ
+#スクレイピングしたデータを出力する先のディレクトリ名
+OUTPUT_DIR = "scrapingData"
 
 #①ページのタイトルを取得する
 
@@ -122,10 +126,27 @@ if __name__ == "__main__":
     all_quotes_info = get_all_quotes_and_authors(START_URL)
     if all_quotes_info:
         print("---取得した全ての引用文と著者---")
-        for i, item in enumerate(all_quotes_info): #連番を追加
-            print(f"[{i+1}]引用文 : {item['text']}")
-            print(f"    著者 : {item['author']}")
-            print("-" * 30)#区切りの線
+        #以下４行はターミナルへの出力を行うためのプログラム
+        # for i, item in enumerate(all_quotes_info): #連番を追加
+        #     print(f"[{i+1}]引用文 : {item['text']}")
+        #     print(f"    著者 : {item['author']}")
+        #     print("-" * 30)#区切りの線
+
+        #データをpandas DataFrameへ変換
+        df = pd.DataFrame(all_quotes_info)
+
+        #出力先のディレクトリがない場合は作成する
+        if not os.path.exists(OUTPUT_DIR):
+            os.makedirs(OUTPUT_DIR)
+            print(f"ディレクトリ'{OUTPUT_DIR}'を作成しました。このディレクトリにスクレイピングデータを格納します")
+        
+        #excelファイルをフルパスで構築する
+        output_filename = os.path.join(OUTPUT_DIR, "quotes_and_authors.xlsx")
+
+        #excelファイルで保存
+        df.to_excel(output_filename, index=False, engine='openpyxl')
+        print(f"データを'{output_filename}'に保存しました。")
+
     else:
         print("引用文と著者を取得できませんでした。")
 
